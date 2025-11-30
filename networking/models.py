@@ -1,11 +1,14 @@
 from django.db import models
+from django.conf import settings
+
+User = settings.AUTH_USER_MODEL
 
 class Connection(models.Model):
     from_user = models.ForeignKey(
-        "accounts.User", related_name="sent_connections", on_delete=models.CASCADE
+        User, related_name="sent_connections", on_delete=models.CASCADE
     )
     to_user = models.ForeignKey(
-        "accounts.User", related_name="received_connections", on_delete=models.CASCADE
+        User, related_name="received_connections", on_delete=models.CASCADE
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
