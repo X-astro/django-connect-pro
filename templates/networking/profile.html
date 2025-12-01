@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ConnectPro Profile</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: "Inter", sans-serif;
+        background: #f8fafc;
+        color: #1e293b;
+    }
+
+    /* Header */
+    .header {
+        background: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 14px 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 20px;
+        font-weight: 700;
+        color: #00a8a8;
+    }
+
+    .logo-icon {
+        width: 34px;
+        height: 34px;
+        background: #00c4c4;
+        border-radius: 8px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: #fff;
+        font-weight: 700;
+    }
+
+    .nav {
+        display: flex;
+        gap: 30px;
+    }
+
+    .nav a {
+        text-decoration: none;
+        color: #64748b;
+        font-weight: 500;
+    }
+
+    .nav a.active {
+        color: #00a8a8;
+    }
+
+    .settings-icon {
+        font-size: 20px;
+        cursor: pointer;
+    }
+
+    /* Page Layout */
+    .container {
+        max-width: 1100px;
+        margin: 25px auto;
+        padding: 0 40px;
+    }
+
+    /* Profile Header Card */
+    .profile-card {
+        background: #fff;
+        padding: 30px;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+        display: flex;
+        gap: 25px;
+        align-items: center;
+    }
+
+    .avatar {
+        width: 120px;
+        height: 120px;
+        background: #e5e7eb;
+        border-radius: 50%;
+    }
+
+    .profile-details h2 {
+        margin: 0;
+        font-size: 26px;
+        font-weight: 700;
+    }
+
+    .subtitle {
+        color: #64748b;
+        margin-top: 5px;
+        font-size: 15px;
+    }
+
+    .meta {
+        margin-top: 8px;
+        font-size: 14px;
+        color: #475569;
+        display: flex;
+        gap: 20px;
+        align-items: center;
+    }
+
+    .plus-badge {
+        background: #f97316;
+        color: white;
+        padding: 3px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        margin-left: auto;
+    }
+
+    /* Buttons */
+    .btn-row {
+        margin-top: 14px;
+        display: flex;
+        gap: 12px;
+    }
+
+    .btn {
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-size: 14px;
+        cursor: pointer;
+        font-weight: 600;
+        border: none;
+    }
+
+    .btn-edit {
+        background: #00c055;
+        color: white;
+    }
+
+    .btn-share {
+        background: #fff;
+        color: #334155;
+        border: 1px solid #cbd5e1;
+    }
+
+    /* Stats Section */
+    .stats-container {
+        margin-top: 25px;
+        display: flex;
+        gap: 20px;
+    }
+
+    .stat-box {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        flex: 1;
+        text-align: center;
+    }
+
+    .stat-title {
+        font-size: 14px;
+        color: #64748b;
+    }
+
+    .stat-value {
+        font-size: 28px;
+        font-weight: 700;
+        margin-top: 6px;
+    }
+
+    /* Tabs */
+    .tabs {
+        display: flex;
+        gap: 12px;
+        margin-top: 25px;
+    }
+
+    .tab-btn {
+        padding: 8px 18px;
+        background: #e2e8f0;
+        font-size: 14px;
+        border-radius: 8px;
+        cursor: pointer;
+        color: #475569;
+    }
+
+    .tab-btn.active {
+        background: #00a8a8;
+        color: white;
+    }
+
+    /* About Section */
+    .about-card {
+        background: #fff;
+        padding: 25px;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        margin-top: 15px;
+    }
+
+    .about-card h3 {
+        margin: 0 0 12px 0;
+        font-size: 18px;
+    }
+
+    .about-text {
+        color: #475569;
+        line-height: 1.6;
+        font-size: 15px;
+    }
+</style>
+
+</head>
+
+<body>
+
+<!-- Header -->
+<div class="header">
+    <div class="logo">
+        <div class="logo-icon">CP</div>
+        ConnectPro
+    </div>
+
+    <div class="nav">
+        <a href="#">Discover</a>
+        <a href="#">Messages</a>
+        <a href="#" class="active">Profile</a>
+    </div>
+
+    <div class="settings-icon">⚙️</div>
+</div>
+
+<!-- Main Container -->
+<div class="container">
+
+    <!-- Profile Top Card -->
+    <div class="profile-card">
+        <div class="avatar"></div>
+
+        <div class="profile-details">
+            <h2>Sarah Johnson</h2>
+            <div class="subtitle">Full Stack Developer | React & Node.js Expert</div>
+
+            <div class="meta">
+                📍 San Francisco, CA
+                📧 sarah.j@example.com
+                📅 Member since January 2024
+            </div>
+
+            <div class="btn-row">
+                <button class="btn btn-edit">Edit Profile</button>
+                <button class="btn btn-share">Share Profile</button>
+            </div>
+        </div>
+
+        <div class="plus-badge">Plus</div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-container">
+        <div class="stat-box">
+            <div class="stat-title">Active Connections</div>
+            <div class="stat-value">24</div>
+        </div>
+
+        <div class="stat-box">
+            <div class="stat-title">Remaining Today</div>
+            <div class="stat-value">3/5</div>
+        </div>
+
+        <div class="stat-box">
+            <div class="stat-title">Profile Views</div>
+            <div class="stat-value">127</div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <div class="tab-btn active">About</div>
+        <div class="tab-btn">Experience</div>
+        <div class="tab-btn">Skills</div>
+    </div>
+
+    <!-- About Section -->
+    <div class="about-card">
+        <h3>About</h3>
+        <p class="about-text">
+            Passionate developer with 8+ years of experience building scalable web applications.
+            Love collaborating with innovative teams on challenging projects.
+        </p>
+    </div>
+
+</div>
+
+</body>
+</html>

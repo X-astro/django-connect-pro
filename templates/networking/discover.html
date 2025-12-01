@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ConnectPro – Discover</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: "Inter", sans-serif;
+        background: #f7f9fb;
+        color: #222;
+    }
+
+    /* Header */
+    .header {
+        background: #ffffff;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 14px 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 20px;
+        font-weight: 700;
+        color: #00a8a8;
+    }
+
+    .logo-icon {
+        width: 34px;
+        height: 34px;
+        background: #00c4c4;
+        border-radius: 8px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: #fff;
+        font-weight: bold;
+    }
+
+    .nav {
+        display: flex;
+        gap: 30px;
+    }
+
+    .nav a {
+        text-decoration: none;
+        color: #6b7280;
+        font-weight: 500;
+    }
+    .nav a.active {
+        color: #00a8a8;
+    }
+
+    /* Layout */
+    .container {
+        display: flex;
+        gap: 25px;
+        padding: 30px 40px;
+    }
+
+    .main {
+        flex: 1;
+    }
+
+    .sidebar {
+        width: 300px;
+    }
+
+    /* Section Cards */
+    .limit-card {
+        background: #fff;
+        border-radius: 12px;
+        padding: 18px 20px;
+        border: 1px solid #e5e7eb;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+    .upgrade-btn {
+        background: #00c055;
+        border: none;
+        padding: 10px 15px;
+        color: #fff;
+        border-radius: 8px;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    /* Search */
+    .search-box {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 12px 18px;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .search-box input {
+        border: none;
+        outline: none;
+        width: 100%;
+        font-size: 14px;
+    }
+
+    /* Discover Title */
+    h2.section-title {
+        margin-top: 0;
+        margin-bottom: 15px;
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    /* User Cards */
+    .user-card {
+        background: #fff;
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+        margin-bottom: 20px;
+    }
+
+    .user-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .user-info {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+    }
+
+    .avatar {
+        width: 48px;
+        height: 48px;
+        background: #e5e7eb;
+        border-radius: 50%;
+    }
+
+    .name {
+        font-weight: 700;
+        font-size: 16px;
+    }
+
+    .role {
+        color: #6b7280;
+        font-size: 14px;
+        margin-top: 3px;
+    }
+
+    .client-tag {
+        background: #f1f5f9;
+        padding: 5px 10px;
+        border-radius: 8px;
+        font-size: 12px;
+        color: #6b7280;
+        border: 1px solid #d1d5db;
+    }
+
+    /* Location */
+    .location {
+        color: #6b7280;
+        font-size: 14px;
+        margin: 4px 0 10px;
+    }
+
+    /* Skill Tags */
+    .skills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 15px;
+    }
+
+    .skill-tag {
+        background: #fee2e2;
+        color: #ef4444;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    /* Buttons */
+    .actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-connect {
+        background: #00c055;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        font-size: 13px;
+    }
+
+    .btn-profile {
+        background: #fff;
+        border: 1px solid #00c055;
+        padding: 8px 15px;
+        color: #00c055;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 13px;
+    }
+
+    /* Sidebar Cards */
+    .sidebar-card {
+        background: #fff;
+        padding: 18px;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        margin-bottom: 20px;
+    }
+
+    .sidebar-title {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .connection-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .popular-skills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .popular-skills .skill-tag {
+        background: #fde68a;
+        color: #b45309;
+    }
+</style>
+</head>
+
+<body>
+
+<!-- Header -->
+<div class="header">
+    <div class="logo">
+        <div class="logo-icon">CP</div>
+        ConnectPro
+    </div>
+
+    <div class="nav">
+        <a class="active" href="#">Discover</a>
+        <a href="#">Messages</a>
+        <a href="#">Profile</a>
+    </div>
+</div>
+
+<!-- Main Layout -->
+<div class="container">
+    <div class="main">
+
+        <!-- Connection Limit -->
+        <div class="limit-card">
+            <div>
+                <strong>Daily Connection Limit</strong><br>
+                <span style="color:#6b7280; font-size:14px;">You have 3 of 5 connections remaining today</span>
+            </div>
+            <button class="upgrade-btn">Upgrade Plan</button>
+        </div>
+
+        <!-- Search Box -->
+        <div class="search-box">
+            🔍
+            <input type="text" placeholder="Search by name, skills, or location...">
+        </div>
+
+        <h2 class="section-title">Discover Clients</h2>
+
+        <!-- User Card Example -->
+        <div class="user-card">
+            <div class="user-header">
+                <div class="user-info">
+                    <div class="avatar"></div>
+                    <div>
+                        <div class="name">Alex Chen</div>
+                        <div class="role">Tech Founder | Looking for Mobile Developer</div>
+                        <div class="location">📍 New York, NY</div>
+                    </div>
+                </div>
+                <div class="client-tag">Client</div>
+            </div>
+
+            <div class="skills">
+                <span class="skill-tag">iOS</span>
+                <span class="skill-tag">Android</span>
+                <span class="skill-tag">Product Design</span>
+            </div>
+
+            <div class="actions">
+                <button class="btn-connect">Connect</button>
+                <button class="btn-profile">View Profile</button>
+            </div>
+        </div>
+
+        <!-- Duplicate this card for multiple users -->
+        <div class="user-card">
+            <div class="user-header">
+                <div class="user-info">
+                    <div class="avatar"></div>
+                    <div>
+                        <div class="name">Maria Garcia</div>
+                        <div class="role">Startup Founder | Full Stack Role</div>
+                        <div class="location">📍 Austin, TX</div>
+                    </div>
+                </div>
+                <div class="client-tag">Client</div>
+            </div>
+
+            <div class="skills">
+                <span class="skill-tag">React</span>
+                <span class="skill-tag">Node.js</span>
+                <span class="skill-tag">AWS</span>
+            </div>
+
+            <div class="actions">
+                <button class="btn-connect">Connect</button>
+                <button class="btn-profile">View Profile</button>
+            </div>
+        </div>
+
+        <!-- Add more user cards the same way -->
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+        <!-- My Connections -->
+        <div class="sidebar-card">
+            <div class="sidebar-title">My Connections (2)</div>
+
+            <div class="connection-item">
+                <span>John Smith<br><span style="color:#6b7280;font-size:12px;">Senior Dev</span></span>
+                💬
+            </div>
+
+            <div class="connection-item">
+                <span>Lisa Brown<br><span style="color:#6b7280;font-size:12px;">Product Designer</span></span>
+                💬
+            </div>
+        </div>
+
+        <!-- Popular Skills -->
+        <div class="sidebar-card">
+            <div class="sidebar-title">Popular Skills</div>
+            <div class="popular-skills">
+                <span class="skill-tag">React</span>
+                <span class="skill-tag">Node.js</span>
+                <span class="skill-tag">Python</span>
+                <span class="skill-tag">AWS</span>
+                <span class="skill-tag">TypeScript</span>
+                <span class="skill-tag">Docker</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

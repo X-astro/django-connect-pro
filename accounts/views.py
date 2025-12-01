@@ -5,13 +5,13 @@ from django.http import HttpResponse
 def index(request):
     # return render(request, template_name="")
     # return HttpResponse("index")
-    return render(request, template_name="templates/dashboard/index.html")
+    return render(request, template_name="dashboard/index.html")
 
 def login(request):
-    return render(request, template_name="templates/auth/login.html")
+    return render(request, template_name="auth/login.html")
 
 def register(request):
-    return render(request, template_name="templates/auth/register.html")
+    return render(request, template_name="auth/register.html")
 
 def logout(request):
     return HttpResponse("logout")
