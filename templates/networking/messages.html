@@ -1,0 +1,116 @@
+{% extends "base/base.html" %}
+
+{% block content %}
+<body class="messages-page">
+
+  {% block header %}
+     {% include "base/header.html" %}
+  {% endblock header %}
+
+  <main class="messages-layout">
+    <!-- left conversations -->
+    <aside class="messages-sidebar">
+      <div class="messages-sidebar-header">Messages</div>
+      <div class="messages-search">
+        <input type="text" placeholder="Search conversations..." />
+      </div>
+
+      <div class="conversation-list">
+        <div class="conversation-row active">
+          <div class="avatar" style="width:36px;height:36px;"></div>
+          <div>
+            <div style="font-size:13px;font-weight:600;">Alex Chen</div>
+            <div class="conversation-meta">
+              That sounds great! When can we start?
+            </div>
+          </div>
+          <div style="margin-left:auto;font-size:11px;color:var(--text-muted);">2m</div>
+        </div>
+
+        <div class="conversation-row">
+          <div class="avatar" style="width:36px;height:36px;"></div>
+          <div>
+            <div style="font-size:13px;font-weight:600;">Maria Garcia</div>
+            <div class="conversation-meta">
+              I’d love to discuss the project details.
+            </div>
+          </div>
+        </div>
+
+        <div class="conversation-row">
+          <div class="avatar" style="width:36px;height:36px;"></div>
+          <div>
+            <div style="font-size:13px;font-weight:600;">James Wilson</div>
+            <div class="conversation-meta">Thanks for connecting!</div>
+          </div>
+        </div>
+
+        <div class="conversation-row">
+          <div class="avatar" style="width:36px;height:36px;"></div>
+          <div>
+            <div style="font-size:13px;font-weight:600;">Emily Taylor</div>
+            <div class="conversation-meta">
+              Looking forward to working together.
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- right chat -->
+    <section class="chat-pane">
+      <div class="chat-header">
+        <div class="avatar" style="width:38px;height:38px;"></div>
+        <div class="chat-header-info">
+          <span class="chat-header-name">Alex Chen</span>
+          <span class="chat-header-status">Active now</span>
+        </div>
+      </div>
+
+      <div class="chat-body">
+        <div class="chat-message-group">
+          <div class="chat-bubble incoming">
+            Hi! I saw your profile and I’m impressed with your work.
+          </div>
+          <div class="chat-time">10:30 AM</div>
+        </div>
+
+        <div class="chat-message-group chat-row outgoing">
+          <div class="chat-bubble outgoing">
+            Thank you! I’d love to hear more about your project.
+          </div>
+          <div class="chat-time">10:32 AM</div>
+        </div>
+
+        <div class="chat-message-group">
+          <div class="chat-bubble incoming">
+            We’re building a mobile product for our startup and need a React Native developer.
+          </div>
+          <div class="chat-time">10:35 AM</div>
+        </div>
+
+        <div class="chat-message-group chat-row outgoing">
+          <div class="chat-bubble outgoing">
+            That sounds interesting! I’ve shipped several React Native apps.
+            Could you share more details?
+          </div>
+          <div class="chat-time">10:37 AM</div>
+        </div>
+
+        <div class="chat-message-group">
+          <div class="chat-bubble incoming">
+            That sounds great! When can we start?
+          </div>
+          <div class="chat-time">10:40 AM</div>
+        </div>
+      </div>
+
+      <div class="chat-input-bar">
+        <input class="chat-input" type="text" placeholder="Type a message..." />
+        <button class="btn btn-primary btn-pill" style="padding-inline:18px;">➤</button>
+      </div>
+    </section>
+  </main>
+
+</body>
+{% endblock content %}

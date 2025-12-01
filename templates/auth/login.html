@@ -1,214 +1,56 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ConnectPro - Login</title>
-    {% comment %} <link rel="stylesheet" href="styles.css"> {% endcomment %}
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Inter', sans-serif;
-        }
+{% extends "base/base.html" %}
 
-        body {
-            background: #f9fafb;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
+{% block content %}
+<body class="auth-page">
 
-        .container {
-            width: 100%;
-            max-width: 450px;
-            padding: 20px;
-        }
-
-        .login-card {
-            background: #fff;
-            padding: 40px 35px;
-            border-radius: 15px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
-            text-align: center;
-        }
-
-        .logo img {
-            width: 55px;
-            height: 55px;
-            margin-bottom: 10px;
-        }
-
-        .logo h2 {
-            font-size: 26px;
-            font-weight: 600;
-            margin-bottom: 25px;
-        }
-
-        .title {
-            font-size: 24px;
-            font-weight: 600;
-        }
-
-        .subtitle {
-            font-size: 14px;
-            color: #6b7280;
-            margin-bottom: 25px;
-        }
-
-        .google-btn {
-            width: 100%;
-            border: 1px solid #d1d5db;
-            background: #fff;
-            padding: 12px 0;
-            border-radius: 8px;
-            font-size: 15px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            transition: 0.2s;
-        }
-
-        .google-btn:hover {
-            background: #f3f4f6;
-        }
-
-        .google-btn img {
-            width: 20px;
-        }
-
-        .divider {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            margin: 25px 0;
-        }
-
-        .divider span {
-            flex: 1;
-            height: 1px;
-            background: #e5e7eb;
-        }
-
-        .divider p {
-            font-size: 12px;
-            color: #9ca3af;
-        }
-
-        form {
-            text-align: left;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 6px;
-            font-weight: 500;
-        }
-
-        .input-group {
-            margin-bottom: 18px;
-        }
-
-        .input-group input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #d1d5db;
-            border-radius: 8px;
-            font-size: 15px;
-            outline: none;
-        }
-
-        .input-group input:focus {
-            border-color: #5ac7c8;
-        }
-
-        .forgot {
-            font-size: 13px;
-            color: #4bb7b7;
-            text-decoration: none;
-            display: block;
-            margin-bottom: 20px;
-            text-align: right;
-        }
-
-        .signin-btn {
-            width: 100%;
-            background: #5ac7c8;
-            padding: 12px 0;
-            border: none;
-            border-radius: 8px;
-            color: white;
-            font-size: 16px;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .signin-btn:hover {
-            background: #4ab1b3;
-        }
-
-        .signup-text {
-            margin-top: 25px;
-            font-size: 14px;
-            color: #6b7280;
-            text-align: center;
-        }
-
-        .signup-link {
-            color: #4bb7b7;
-            text-decoration: none;
-            font-weight: 500;
-        }
-</style>
-</head>
-<body>
-
-<div class="container">
-    <div class="login-card">
-        <div class="logo">
-            <img src="https://cdn-icons-png.flaticon.com/512/456/456212.png" alt="logo">
-            <h2>ConnectPro</h2>
-        </div>
-
-        <h3 class="title">Welcome back</h3>
-        <p class="subtitle">Sign in to your account to continue</p>
-
-        <button class="google-btn">
-            <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="google">
-            Continue with Google
-        </button>
-
-        <div class="divider">
-            <span></span>
-            <p>OR CONTINUE WITH</p>
-            <span></span>
-        </div>
-
-        <form>
-            <label>Email</label>
-            <div class="input-group">
-                <input type="email" placeholder="name@example.com">
-            </div>
-
-            <label>Password</label>
-            <div class="input-group">
-                <input type="password" placeholder="••••••••">
-            </div>
-
-            <a href="#" class="forgot">Forgot password?</a>
-
-            <button type="submit" class="signin-btn">Sign in</button>
-        </form>
-
-        <p class="signup-text">Don’t have an account?
-            <a href="#" class="signup-link">Sign up</a>
-        </p>
+  <div class="auth-shell">
+    <div class="auth-logo">
+      <div class="brand" style="justify-content:center;">
+        <div class="brand-icon">👥</div>
+        ConnectPro
+      </div>
     </div>
-</div>
+
+    <div class="auth-card">
+      <div class="auth-title">Welcome back</div>
+      <div class="auth-subtitle">
+        Sign in to your account to continue.
+      </div>
+
+      <button class="auth-google-btn">
+        <span>G</span>
+        <span>Continue with Google</span>
+      </button>
+
+      <div class="auth-divider">OR CONTINUE WITH</div>
+
+      <form>
+        <div class="field">
+          <div class="field-label">Email</div>
+          <input class="field-input" type="email" placeholder="name@example.com" />
+        </div>
+
+        <div class="field">
+          <div class="field-label">Password</div>
+          <input class="field-input" type="password" placeholder="••••••••" />
+          <div class="field-help">
+            <a href="#" style="text-decoration:none;color:var(--accent-dark);">
+              Forgot password?
+            </a>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-pill auth-primary-btn">
+          Sign in
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        Don’t have an account?
+        <a href="register.html">Sign up</a>
+      </div>
+    </div>
+  </div>
 
 </body>
-</html>
+{% endblock content %}

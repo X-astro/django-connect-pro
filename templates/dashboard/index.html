@@ -1,415 +1,175 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ConnectPro</title>
-    {% comment %} <link rel="stylesheet" href="styles.css"> {% endcomment %}
-    <style>
-        * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: "Inter", sans-serif;
-}
+{% extends "base/base.html" %}
 
-body {
-    background: #fff;
-    color: #222;
-}
+{% block content %}
+<body class="landing-page">
 
-.container {
-    width: 90%;
-    max-width: 1200px;
-    margin: auto;
-}
+  <header class="top-nav landing">
+    <div class="brand">
+      <div class="brand-icon">👥</div>
+      ConnectPro
+    </div>
 
-/* NAV */
-.navbar {
-    padding: 20px 0;
-    border-bottom: 1px solid #eee;
-}
+    <nav class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#about">About</a>
+    </nav>
 
-.nav-content {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
+    <div class="right-auth">
+      <a href="login.html" class="btn btn-outline btn-pill">Login</a>
+      <a href="register.html" class="btn btn-primary btn-pill">Get Started</a>
+    </div>
+  </header>
 
-.logo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 20px;
-    font-weight: 700;
-}
-
-nav a {
-    margin: 0 10px;
-    text-decoration: none;
-    color: #222;
-}
-
-.nav-right a {
-    margin-left: 15px;
-}
-
-/* BUTTONS */
-.btn {
-    padding: 10px 20px;
-    border-radius: 8px;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 600;
-    display: inline-block;
-    transition: 0.2s;
-}
-
-.btn-primary {
-    background: #00c4a8;
-    color: white;
-}
-
-.btn-primary:hover {
-    background: #00af95;
-}
-
-.btn-light {
-    background: #eee;
-    color: #222;
-}
-
-.login {
-    color: #333;
-}
-
-/* HERO */
-.hero {
-    text-align: center;
-    padding: 70px 20px;
-}
-
-.hero-badge {
-    display: inline-block;
-    background: #ffe3d7;
-    color: #ff5f3f;
-    padding: 6px 16px;
-    border-radius: 20px;
-    font-weight: 600;
-    margin-bottom: 20px;
-}
-
-.hero h1 {
-    font-size: 48px;
-    font-weight: 800;
-    margin-bottom: 15px;
-}
-
-.hero p {
-    font-size: 17px;
-    color: #555;
-    max-width: 600px;
-    margin: 0 auto;
-}
-
-.hero-buttons {
-    margin-top: 25px;
-}
-
-/* FEATURES */
-.features {
-    background: #f8fafb;
-    padding: 60px 20px;
-    border-radius: 20px;
-    margin-top: 40px;
-}
-
-.features h2 {
-    text-align: center;
-    margin-bottom: 8px;
-    font-size: 28px;
-}
-
-.features .sub {
-    text-align: center;
-    margin-bottom: 40px;
-    color: #666;
-}
-
-.feature-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 25px;
-}
-
-.feature-card {
-    background: white;
-    padding: 25px;
-    border-radius: 14px;
-    border: 1px solid #eee;
-}
-
-.feature-card h3 {
-    margin-bottom: 10px;
-}
-
-/* PRICING */
-.pricing {
-    margin: 80px auto;
-}
-
-.pricing h2 {
-    text-align: center;
-    font-size: 32px;
-}
-
-.pricing .sub {
-    text-align: center;
-    color: #666;
-    margin-bottom: 40px;
-}
-
-.pricing-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 25px;
-}
-
-.pricing-card {
-    padding: 30px;
-    border: 1px solid #eee;
-    border-radius: 14px;
-    text-align: center;
-    background: white;
-    position: relative;
-}
-
-.pricing-card .price {
-    font-size: 32px;
-    font-weight: 800;
-    margin: 10px 0 20px;
-}
-
-.pricing-card ul {
-    list-style: none;
-    margin-bottom: 25px;
-}
-
-.pricing-card ul li {
-    margin: 6px 0;
-}
-
-/* Most Popular */
-.popular {
-    border-color: #00c4a8;
-}
-
-.popular-badge {
-    position: absolute;
-    top: -12px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #00c4a8;
-    color: white;
-    padding: 4px 12px;
-    font-size: 12px;
-    border-radius: 6px;
-}
-
-/* FOOTER */
-footer {
-    background: #f8fafb;
-    margin-top: 80px;
-    padding-top: 40px;
-}
-
-.footer-grid {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr;
-    gap: 30px;
-}
-
-.footer-col h4 {
-    margin-bottom: 12px;
-}
-
-.footer-col a {
-    display: block;
-    text-decoration: none;
-    color: #555;
-    margin-bottom: 8px;
-}
-
-.footer-brand p {
-    margin-top: 10px;
-    color: #666;
-}
-
-.footer-bottom {
-    text-align: center;
-    padding: 20px;
-    color: #777;
-    margin-top: 20px;
-    border-top: 1px solid #ddd;
-}
-
-/* RESPONSIVE */
-@media (max-width: 900px) {
-    .feature-grid,
-    .pricing-grid,
-    .footer-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .hero h1 {
-        font-size: 36px;
-    }
-}
-
-    </style>
-</head>
-<body>
-
-    <!-- NAVBAR -->
-    <header class="navbar">
-        <div class="container nav-content">
-            <div class="logo">
-                <img src="https://via.placeholder.com/30" alt="">
-                <span>ConnectPro</span>
-            </div>
-            <nav>
-                <a href="#">Features</a>
-                <a href="#">Pricing</a>
-                <a href="#">About</a>
-            </nav>
-            <div class="nav-right">
-                <a class="login" href="#">Login</a>
-                <a class="btn btn-primary" href="#">Get Started</a>
-            </div>
-        </div>
-    </header>
-
-    <!-- HERO -->
+  <main class="landing-main">
+    <!-- Hero -->
     <section class="hero">
-        <div class="hero-badge">🔥 Join 10,000+ entrepreneurs</div>
-        <h1>Network smarter, not harder</h1>
-        <p>Connect with the right people at the right time. A modern networking
-            platform built for entrepreneurs who value authentic connections.</p>
+      <div class="hero-pill">🌱 Join thousands of entrepreneurs</div>
+      <h1 class="hero-title">Network smarter, not harder</h1>
+      <p class="hero-subtitle">
+        Meet the right people at the right time. ConnectPro helps entrepreneurs and developers
+        build meaningful, focused relationships.
+      </p>
 
-        <div class="hero-buttons">
-            <a class="btn btn-primary" href="#">Start Connecting Free</a>
-            <a class="btn btn-light" href="#">Watch Demo</a>
-        </div>
+      <div class="hero-actions">
+        <a href="register.html" class="btn btn-primary btn-pill">Start Connecting Free</a>
+        <button class="btn btn-outline btn-pill">Watch Demo</button>
+      </div>
     </section>
 
-    <!-- FEATURES -->
-    <section class="features container">
+    <!-- Features -->
+    <section id="features" class="features-section card">
+      <div class="features-header">
         <h2>Everything you need to grow</h2>
-        <p class="sub">Simple, powerful tools for meaningful connections</p>
+        <p class="hero-subtitle" style="margin-bottom:0;">
+          Simple, powerful tools for authentic networking.
+        </p>
+      </div>
 
-        <div class="feature-grid">
-            <div class="feature-card">
-                <h3>Smart Matching</h3>
-                <p>Connect with developers or clients based on your role.
-                    Find the perfect match for your next project.</p>
-            </div>
-
-            <div class="feature-card">
-                <h3>Real-time Chat</h3>
-                <p>Instant messaging with notifications.
-                    Never miss an opportunity to connect.</p>
-            </div>
-
-            <div class="feature-card">
-                <h3>Quality Control</h3>
-                <p>Daily connection limits ensure meaningful interactions, not spam.</p>
-            </div>
-        </div>
+      <div class="features-grid">
+        <article class="feature-card card">
+          <h3>Smart Matching</h3>
+          <p class="hero-subtitle">
+            Connect with clients or developers based on shared goals, skills, and location.
+          </p>
+        </article>
+        <article class="feature-card card">
+          <h3>Real-time Chat</h3>
+          <p class="hero-subtitle">
+            Keep every conversation in one place with instant messaging and notifications.
+          </p>
+        </article>
+        <article class="feature-card card">
+          <h3>Quality Control</h3>
+          <p class="hero-subtitle">
+            Daily connection limits encourage focused, valuable introductions instead of spam.
+          </p>
+        </article>
+      </div>
     </section>
 
-    <!-- PRICING -->
-    <section class="pricing container">
-        <h2>Simple, transparent pricing</h2>
-        <p class="sub">Choose the plan that fits your networking needs</p>
+    <!-- Pricing -->
+    <section id="pricing" class="pricing-section">
+      <h2 class="section-title">Simple, transparent pricing</h2>
+      <p class="hero-subtitle" style="margin-bottom:20px;">
+        Choose the plan that fits how you like to network.
+      </p>
 
-        <div class="pricing-grid">
-            <div class="pricing-card">
-                <h3>Free</h3>
-                <div class="price">$0</div>
-                <ul>
-                    <li>2 connections per day</li>
-                    <li>Basic profile</li>
-                    <li>Real-time messaging</li>
-                </ul>
-                <a class="btn btn-light" href="#">Get Started</a>
-            </div>
+      <div class="pricing-grid">
+        <!-- Free -->
+        <article class="pricing-card card">
+          <div class="pricing-name">Free</div>
+          <div class="hero-subtitle">Perfect for getting started</div>
+          <div class="pricing-price">$0</div>
 
-            <div class="pricing-card popular">
-                <div class="popular-badge">Most Popular</div>
-                <h3>Plus</h3>
-                <div class="price">$19/mo</div>
-                <ul>
-                    <li>5 connections per day</li>
-                    <li>Enhanced profile</li>
-                    <li>Priority support</li>
-                    <li>Advanced analytics</li>
-                </ul>
-                <a class="btn btn-primary" href="#">Upgrade to Plus</a>
-            </div>
+          <ul class="pricing-features">
+            <li>2 connections per day</li>
+            <li>Basic profile</li>
+            <li>Real-time messaging</li>
+          </ul>
 
-            <div class="pricing-card">
-                <h3>Pro</h3>
-                <div class="price">$49/mo</div>
-                <ul>
-                    <li>Unlimited connections</li>
-                    <li>Premium profile badge</li>
-                    <li>24/7 priority support</li>
-                    <li>Advanced features</li>
-                </ul>
-                <a class="btn btn-light" href="#">Go Pro</a>
-            </div>
-        </div>
+          <a href="register.html" class="btn btn-outline btn-pill" style="width:100%;justify-content:center;">
+            Get Started
+          </a>
+        </article>
+
+        <!-- Plus -->
+        <article class="pricing-card card">
+          <div class="pill pill-orange" style="margin-bottom:8px;">Most Popular</div>
+          <div class="pricing-name">Plus</div>
+          <div class="hero-subtitle">For active networkers</div>
+          <div class="pricing-price">$19<span style="font-size:14px;font-weight:400;">/mo</span></div>
+
+          <ul class="pricing-features">
+            <li>5 connections per day</li>
+            <li>Enhanced profile</li>
+            <li>Priority support</li>
+            <li>Advanced analytics</li>
+          </ul>
+
+          <button class="btn btn-primary btn-pill" style="width:100%;">Upgrade to Plus</button>
+        </article>
+
+        <!-- Pro -->
+        <article class="pricing-card card">
+          <div class="pricing-name">Pro</div>
+          <div class="hero-subtitle">For power networkers</div>
+          <div class="pricing-price">$49<span style="font-size:14px;font-weight:400;">/mo</span></div>
+
+          <ul class="pricing-features">
+            <li>Unlimited connections</li>
+            <li>Premium profile badge</li>
+            <li>24/7 priority support</li>
+            <li>Advanced features</li>
+          </ul>
+
+          <button class="btn btn-outline btn-pill" style="width:100%;">Go Pro</button>
+        </article>
+      </div>
     </section>
+  </main>
 
-    <!-- FOOTER -->
-    <footer>
-        <div class="container footer-grid">
-
-            <div class="footer-col footer-brand">
-                <div class="logo">
-                    <img src="https://via.placeholder.com/30" alt="">
-                    <span>ConnectPro</span>
-                </div>
-                <p>The modern networking platform for entrepreneurs.</p>
-            </div>
-
-            <div class="footer-col">
-                <h4>Product</h4>
-                <a href="#">Features</a>
-                <a href="#">Pricing</a>
-                <a href="#">Security</a>
-            </div>
-
-            <div class="footer-col">
-                <h4>Company</h4>
-                <a href="#">About</a>
-                <a href="#">Blog</a>
-                <a href="#">Careers</a>
-            </div>
-
-            <div class="footer-col">
-                <h4>Legal</h4>
-                <a href="#">Privacy</a>
-                <a href="#">Terms</a>
-                <a href="#">Contact</a>
-            </div>
-
+  <!-- Footer -->
+  <footer class="footer" id="about">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="brand">
+            <div class="brand-icon">👥</div>
+            ConnectPro
+          </div>
+          <p class="hero-subtitle" style="margin:12px 0 0;">
+            The modern networking platform for entrepreneurs and developers.
+          </p>
         </div>
 
-        <div class="footer-bottom">
-            © 2024 ConnectPro. All rights reserved.
+        <div class="footer-columns">
+          <div class="footer-column">
+            <h4>Product</h4>
+            <a href="#features">Features</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#">Security</a>
+          </div>
+          <div class="footer-column">
+            <h4>Company</h4>
+            <a href="#">About</a>
+            <a href="#">Blog</a>
+            <a href="#">Careers</a>
+          </div>
+          <div class="footer-column">
+            <h4>Legal</h4>
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+            <a href="#">Contact</a>
+          </div>
         </div>
-    </footer>
+      </div>
+
+      <div class="footer-bottom">
+        © 2024 ConnectPro. All rights reserved.
+      </div>
+    </div>
+  </footer>
 
 </body>
-</html>
+{% endblock content %}

@@ -68,3 +68,6 @@ def discover(request):
     # )
 def profile(request):
     return render(request, 'networking/profile.html')
+
+def message(request):
+    return render(request, 'networking/messages.html')
