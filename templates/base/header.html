@@ -1,18 +1,46 @@
-<header class="top-nav">
-  <div class="brand">
-    <div class="brand-icon">👥</div>
-    ConnectPro
-  </div>
+<header class="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+    <div class="flex items-center gap-2 text-lg font-semibold">
+      <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-100 text-xl">👥</span>
+      <a href="{% url 'accounts:index' %}" class="text-slate-900">ConnectPro</a>
+    </div>
 
-  <nav class="nav-links">
-    <a href="discover.html">Discover</a>
-    <a href="messages.html" class="active">Messages</a>
-    <a href="profile.html">Profile</a>
-  </nav>
+    <nav class="hidden items-center gap-6 text-sm font-medium text-slate-600 sm:flex">
+      <a href="{% url 'networking:discover' %}" class="transition hover:text-emerald-600 {% if request.resolver_match.url_name == 'discover' %}text-emerald-600{% endif %}">Discover</a>
+      <a href="{% url 'messaging:inbox' %}" class="transition hover:text-emerald-600 {% if request.resolver_match.namespace == 'messaging' %}text-emerald-600{% endif %}">Messages</a>
+      <a href="{% url 'networking:profile' %}" class="transition hover:text-emerald-600 {% if request.resolver_match.url_name == 'profile' %}text-emerald-600{% endif %}">Profile</a>
+    </nav>
 
-  <div class="nav-actions">
-    <span>📞</span>
-    <span>💬</span>
-    <span>⋮</span>
+    <div class="flex items-center gap-3 text-sm">
+      {% if request.user.is_authenticated %}
+        <span id="incoming-badge" class="hidden rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold text-orange-700">New request</span>
+        <span class="hidden text-slate-500 sm:inline">{{ request.user.username }}</span>
+        <a href="{% url 'accounts:logout' %}" class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 font-semibold text-slate-700 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700">Logout</a>
+      {% else %}
+        <a href="{% url 'accounts:login' %}" class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 font-semibold text-slate-700 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700">Login</a>
+        <a href="{% url 'accounts:signup' %}" class="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-4 py-2 font-semibold text-white shadow-sm transition hover:bg-emerald-600">Join</a>
+      {% endif %}
+    </div>
   </div>
 </header>
+
+{% if request.user.is_authenticated %}
+<script>
+  (function pollIncoming(){
+    fetch("{% url 'networking:incoming_requests_feed' %}", {headers: {"X-Requested-With":"XMLHttpRequest"}})
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        const badge = document.getElementById("incoming-badge");
+        if (!badge || !data) return;
+        if (data.count > 0) {
+          badge.style.display = "inline-flex";
+          badge.textContent = `${data.count} new request${data.count > 1 ? 's' : ''}`;
+        } else {
+          badge.style.display = "none";
+        }
+      })
+      .catch(() => {});
+    setTimeout(pollIncoming, 7000);
+  })();
+</script>
+{% endif %}

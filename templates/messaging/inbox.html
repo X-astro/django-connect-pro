@@ -1,0 +1,239 @@
+{% extends "base/base.html" %}
+
+{% block title %}Inbox · ConnectPro{% endblock title %}
+
+{% block content %}
+{% include "base/header.html" %}
+
+<main class="mx-auto max-w-6xl px-4 py-8">
+  <div class="grid min-h-[70vh] gap-4 rounded-3xl border border-slate-200 bg-white/80 shadow-xl shadow-emerald-50 backdrop-blur lg:grid-cols-[320px_1fr]">
+    <aside class="flex flex-col gap-4 border-b border-slate-200 p-4 lg:border-b-0 lg:border-r">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-600">Messages</div>
+          <p class="text-sm text-slate-500">Stay in sync with your threads</p>
+        </div>
+        <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">{{ thread_details|length }} active</span>
+      </div>
+
+      <div class="relative">
+        <input type="text" placeholder="Search conversations..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 focus:outline-none" />
+        <span class="absolute right-3 top-2.5 text-slate-400">🔍</span>
+      </div>
+
+      <div class="flex-1 space-y-2 overflow-auto pr-1">
+        {% for thread_info in thread_details %}
+          {% with thread=thread_info.thread other=thread_info.other last=thread_info.last_message %}
+            <a class="flex items-start gap-3 rounded-2xl border border-transparent px-3 py-3 transition hover:bg-emerald-50 {% if active_thread and active_thread.id == thread.id %}border-emerald-200 bg-emerald-50 shadow-sm{% endif %}" href="{% url 'messaging:inbox' %}?thread={{ thread.id }}">
+              <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-200 to-emerald-400 text-white font-semibold">
+                {{ other.username|slice:":1"|upper }}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <div class="truncate text-sm font-semibold text-slate-900">{{ other.username }}</div>
+                  {% if last %}
+                    <span class="text-xs text-slate-400">{{ last.timestamp|timesince }} ago</span>
+                  {% endif %}
+                </div>
+                <div class="truncate text-xs text-slate-500">
+                  {% if last %}
+                    {{ last.content|truncatewords:8 }}
+                  {% else %}
+                    Start the conversation
+                  {% endif %}
+                </div>
+              </div>
+            </a>
+          {% endwith %}
+        {% empty %}
+          <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500">
+            No conversations yet.
+          </div>
+        {% endfor %}
+      </div>
+    </aside>
+
+    <section class="flex min-h-[60vh] flex-col">
+      <div class="flex items-center gap-3 border-b border-slate-200 px-6 py-4">
+        {% if other_user %}
+          <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-200 to-emerald-400 text-lg font-semibold text-white">
+            {{ other_user.username|slice:":1"|upper }}
+          </div>
+          <div>
+            <div class="text-sm font-semibold text-slate-900">{{ other_user.username }}</div>
+            <div class="text-xs text-slate-500">{{ other_user.profile.headline|default:"Online" }}</div>
+          </div>
+        {% else %}
+          <div>
+            <div class="text-sm font-semibold text-slate-900">No active thread</div>
+            <div class="text-xs text-slate-500">Start a conversation from Discover.</div>
+          </div>
+        {% endif %}
+      </div>
+
+      <div id="chat-body" class="flex-1 space-y-3 overflow-y-auto bg-gradient-to-b from-slate-50 via-white to-slate-50 px-6 py-6">
+      </div>
+
+      <form class="flex items-center gap-3 border-t border-slate-200 px-6 py-4" method="post" action="{% if active_thread %}{% url 'messaging:send_message' active_thread.id %}{% else %}#{% endif %}">
+        {% csrf_token %}
+        <input class="flex-1 rounded-full border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 focus:outline-none" type="text" name="message" placeholder="Type a message..." {% if not active_thread %}disabled{% endif %}/>
+        <button type="submit" class="inline-flex items-center justify-center rounded-full bg-emerald-500 px-4 py-3 text-white shadow-lg shadow-emerald-200 transition hover:bg-emerald-600 {% if not active_thread %}opacity-50{% endif %}" {% if not active_thread %}disabled{% endif %}>
+          ➤
+        </button>
+      </form>
+    </section>
+  </div>
+</main>
+
+{% if active_thread %}
+  {{ messages_payload|json_script:"initial-messages" }}
+{% endif %}
+<script>
+  const chatBody = document.getElementById("chat-body");
+  const form = document.querySelector(".chat-input-bar") || document.querySelector("form");
+  const messageInput = form ? form.querySelector("input[name='message']") : null;
+  const threadId = "{{ active_thread.id }}" || null;
+
+  function getCsrf() {
+    const name = 'csrftoken';
+    const cookies = document.cookie ? document.cookie.split('; ') : [];
+    for (const c of cookies) {
+      const [k, v] = c.split('=');
+      if (k === name) return decodeURIComponent(v);
+    }
+    const inputToken = document.querySelector('input[name=\"csrfmiddlewaretoken\"]');
+    return inputToken ? inputToken.value : '';
+  }
+
+  function renderMessages(items) {
+    if (!chatBody) return;
+    if (!items || items.length === 0) {
+      chatBody.innerHTML = `
+        <div class="flex justify-start">
+          <div class="max-w-md rounded-2xl bg-white px-4 py-3 text-sm text-slate-600 shadow-sm ring-1 ring-slate-100">
+            Say hi to start the conversation.
+          </div>
+        </div>`;
+      return;
+    }
+    chatBody.innerHTML = items.map(m => `
+      <div class="flex ${m.is_self ? 'justify-end' : 'justify-start'}">
+        <div class="max-w-md rounded-2xl px-4 py-3 text-sm shadow-sm ring-1 ${m.is_self ? 'bg-emerald-500 text-white ring-emerald-200' : 'bg-white text-slate-800 ring-slate-100'}">
+          ${m.content}
+        </div>
+      </div>
+      <div class="px-1 text-xs ${m.is_self ? 'text-right text-emerald-600' : 'text-slate-400'}">${new Date(m.timestamp).toLocaleTimeString()}</div>
+    `).join("");
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
+
+  const wsProtocol = window.location.protocol === "https:" ? "wss" : "ws";
+  const wsUrl = threadId ? `${wsProtocol}://${window.location.host}/ws/messages/${threadId}/` : null;
+  let socket = null;
+  let pollInterval = null;
+
+  async function fetchMessages() {
+    if (!threadId) return;
+    try {
+      const res = await fetch(`/messages/thread/${threadId}/messages/`, {headers: {"X-Requested-With": "XMLHttpRequest"}});
+      if (res.ok) {
+        const data = await res.json();
+        window.currentMessages = data.messages;
+        renderMessages(window.currentMessages);
+      }
+    } catch (e) {}
+  }
+
+  function startPolling() {
+    if (pollInterval) return;
+    fetchMessages();
+    pollInterval = setInterval(fetchMessages, 1000);
+  }
+
+  function stopPolling() {
+    if (pollInterval) {
+      clearInterval(pollInterval);
+      pollInterval = null;
+    }
+  }
+
+  function connectSocket() {
+    if (!wsUrl) {
+      startPolling();
+      return;
+    }
+    socket = new WebSocket(wsUrl);
+    socket.addEventListener("open", () => stopPolling());
+    socket.addEventListener("message", (event) => {
+      try {
+        const msg = JSON.parse(event.data);
+        window.currentMessages = [
+          ...(window.currentMessages || []).filter(
+            m => !(m.pending && m.is_self && m.content === msg.content)
+          ),
+          msg
+        ];
+        renderMessages(window.currentMessages);
+      } catch (err) {}
+    });
+    socket.addEventListener("close", () => {
+      startPolling();
+      setTimeout(connectSocket, 2000);
+    });
+    socket.addEventListener("error", () => {
+      try { socket.close(); } catch (e) {}
+    });
+  }
+  connectSocket();
+
+  if (form && messageInput && threadId) {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const content = messageInput.value.trim();
+      if (!content) return;
+      try {
+        if (socket && socket.readyState === WebSocket.OPEN) {
+          const optimistic = {
+            id: `pending-${Date.now()}`,
+            content,
+            sender: "{{ request.user.username }}",
+            is_self: true,
+            timestamp: new Date().toISOString(),
+            pending: true,
+          };
+          window.currentMessages = [...(window.currentMessages || []), optimistic];
+          renderMessages(window.currentMessages);
+          socket.send(JSON.stringify({message: content}));
+          messageInput.value = "";
+          return;
+        }
+        const res = await fetch(`/messages/thread/${threadId}/send/`, {
+          method: "POST",
+          headers: {
+            "X-Requested-With": "XMLHttpRequest",
+            "X-CSRFToken": getCsrf(),
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: new URLSearchParams({message: content})
+        });
+        if (res.ok) {
+          const data = await res.json();
+          renderMessages([...(window.currentMessages || []), data]);
+          window.currentMessages = [...(window.currentMessages || []), data];
+          messageInput.value = "";
+          fetchMessages();
+        }
+      } catch (err) {}
+    });
+  }
+
+  const initialEl = document.getElementById("initial-messages");
+  if (initialEl) {
+    try {
+      const initialData = JSON.parse(initialEl.textContent);
+      window.currentMessages = initialData;
+      renderMessages(initialData);
+    } catch (e) {}
+  }
+</script>
+{% endblock content %}

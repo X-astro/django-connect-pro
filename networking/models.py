@@ -34,3 +34,17 @@ class DailyConnectionUsage(models.Model):
 
     class Meta:
         unique_together = ("user", "date")
+
+
+class ConnectionNotification(models.Model):
+    user = models.ForeignKey("accounts.User", related_name="connection_notifications", on_delete=models.CASCADE)
+    from_user = models.ForeignKey("accounts.User", related_name="sent_connection_notifications", on_delete=models.CASCADE)
+    connection = models.ForeignKey(Connection, on_delete=models.CASCADE)
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Notification to {self.user} from {self.from_user}"

@@ -1,0 +1,478 @@
+{% extends "base/base.html" %}
+
+{% block content %}
+<body class="profile-page">
+  <style>
+    .profile-shell {
+      max-width: 1100px;
+      margin: 32px auto 64px;
+      padding: 0 18px;
+    }
+    .profile-hero {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 18px;
+      align-items: center;
+      background: #fff;
+      border: 1px solid #e8edf3;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 6px 26px rgba(25, 60, 90, 0.04);
+    }
+    .profile-avatar-lg {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #eef2f7, #dfe7f1);
+      border: 1px dashed #cfd8e3;
+      display: grid;
+      place-items: center;
+      color: #9aa8ba;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .profile-name {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1d2b3a;
+    }
+    .profile-title {
+      margin-top: 4px;
+      color: #5c6b80;
+      font-size: 15px;
+    }
+    .profile-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      color: #7a8aa3;
+      font-size: 14px;
+    }
+    .profile-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .profile-actions {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .profile-actions .btn {
+      font-weight: 600;
+      padding-inline: 16px;
+      border-radius: 10px;
+    }
+    .plus-chip {
+      padding: 6px 10px;
+      background: #f59f7c;
+      color: #fff;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .stats-row {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .stat-card {
+      background: #fff;
+      border: 1px solid #e8edf3;
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 6px 22px rgba(25, 60, 90, 0.035);
+      display: grid;
+      gap: 6px;
+    }
+    .stat-label {
+      color: #7a8aa3;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .stat-value {
+      font-size: 26px;
+      font-weight: 800;
+      color: #1d2b3a;
+    }
+    .about-card {
+      margin-top: 18px;
+      background: #fff;
+      border: 1px solid #e8edf3;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 6px 22px rgba(25, 60, 90, 0.035);
+    }
+    .edit-card form {
+      display: grid;
+      gap: 12px;
+    }
+    .edit-card label {
+      font-weight: 600;
+      color: #1d2b3a;
+      font-size: 14px;
+    }
+    .edit-card input,
+    .edit-card textarea {
+      width: 100%;
+      border: 1px solid #d8e0eb;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      background: #f9fbff;
+    }
+    .edit-card textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+    .edit-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+    .photo-row {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      align-items: center;
+      gap: 14px;
+    }
+    .photo-preview {
+      width: 120px;
+      height: 120px;
+      border-radius: 16px;
+      background: #eef2f7;
+      border: 1px solid #e4e9f2;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-weight: 700;
+      color: #8aa0b8;
+    }
+    .photo-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .upload-dropzone {
+      border: 2px dashed #cfd8e3;
+      border-radius: 12px;
+      padding: 16px;
+      background: #f9fbff;
+      color: #5c6b80;
+      display: grid;
+      gap: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .upload-dropzone:hover,
+    .upload-dropzone.is-dragging {
+      border-color: #8fb3ff;
+      background: #f1f6ff;
+    }
+    .upload-note {
+      font-size: 13px;
+      color: #7a8aa3;
+    }
+    .experience-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 6px;
+    }
+    .experience-item {
+      border: 1px solid #e4e9f2;
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fbff;
+      display: grid;
+      gap: 8px;
+    }
+    .experience-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+    }
+    .experience-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+    .btn-link-danger {
+      color: #c53030;
+      background: transparent;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+    .btn-link-danger:hover {
+      text-decoration: underline;
+    }
+    @media (max-width: 768px) {
+      .profile-hero {
+        grid-template-columns: 1fr;
+      }
+      .profile-avatar-lg {
+        justify-self: start;
+      }
+    }
+  </style>
+
+  {% block header %}
+     {% include "base/header.html" %}
+  {% endblock header %}
+
+  <main class="profile-shell">
+    <section class="profile-hero">
+      <div class="profile-avatar-lg">
+        {% if profile.profile_picture %}
+          <img src="{{ profile.profile_picture.url }}" alt="Profile photo" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+        {% else %}
+          Photo
+        {% endif %}
+      </div>
+      <div class="profile-main">
+        <div class="profile-name">{{ profile_user.username }}</div>
+        <div class="profile-title">
+          {{ profile.headline|default:"Add a headline to your profile" }}
+        </div>
+        <div class="profile-meta-row">
+          {% if profile.location %}
+            <span class="profile-meta-item">📍 {{ profile.location }}</span>
+          {% endif %}
+          <span class="profile-meta-item">📧 {{ profile_user.email }}</span>
+          <span class="profile-meta-item">🎯 {{ profile_user.get_role_display }}</span>
+          <span class="profile-meta-item">🗓️ Member since {{ profile_user.date_joined|date:"F Y" }}</span>
+        </div>
+        <div class="profile-actions">
+          <a class="btn btn-outline" href="{% url 'networking:profile' %}">Back to Profile</a>
+        </div>
+      </div>
+      <div class="plus-chip">{{ profile_user.get_membership_plan_display }}</div>
+    </section>
+
+    <section class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Active Connections</div>
+        <div class="stat-value">{{ active_count }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Remaining Today</div>
+        <div class="stat-value">
+          {% if remaining_connections is None %}
+            ∞
+          {% else %}
+            {{ remaining_connections }}/{{ daily_limit }}
+          {% endif %}
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Profile Views</div>
+        <div class="stat-value">127</div>
+      </div>
+    </section>
+
+    <section id="edit-card" class="about-card edit-card">
+      <h3 style="margin-top:0;">Edit Profile</h3>
+      <form method="post" action="{% url 'networking:profile_edit' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div>
+          <label for="profile_picture">Profile Photo</label>
+          <div class="photo-row">
+            <div class="photo-preview" id="photo-preview">
+              {% if profile.profile_picture %}
+                <img src="{{ profile.profile_picture.url }}" alt="Profile photo">
+              {% else %}
+                Photo
+              {% endif %}
+            </div>
+            <div class="upload-dropzone" id="photo-dropzone">
+              <div><strong>Drag & drop</strong> an image here or click to upload</div>
+              <div class="upload-note" id="photo-filename">PNG, JPG up to 5MB</div>
+            </div>
+          </div>
+          <input type="file" id="profile_picture" name="profile_picture" accept="image/*" style="display:none;">
+        </div>
+        <div>
+          <label for="headline">Headline</label>
+          <input id="headline" name="headline" type="text" value="{{ profile.headline }}">
+        </div>
+        <div>
+          <label for="location">Location</label>
+          <input id="location" name="location" type="text" value="{{ profile.location }}">
+        </div>
+        <div>
+          <label for="bio">Bio</label>
+          <textarea id="bio" name="bio" placeholder="Tell people what you are building and what you are looking for.">{{ profile.bio }}</textarea>
+        </div>
+        <div>
+          <label for="goals">Goals</label>
+          <textarea id="goals" name="goals">{{ profile.goals }}</textarea>
+        </div>
+        <div>
+          <label for="experience-list">Experience</label>
+          <div id="experience-list" class="experience-list"></div>
+          <button type="button" id="add-experience" class="btn btn-outline" style="margin-top:8px;">+ Add experience</button>
+          <input type="hidden" id="experience_json" name="experience_json" value="[]">
+        </div>
+        <div>
+          <label for="skills">Skills (comma separated)</label>
+          <input id="skills" name="skills" type="text" value="{{ profile.skills|join:', ' }}">
+        </div>
+        <div class="edit-actions">
+          <a class="btn btn-outline" href="{% url 'networking:profile' %}">Cancel</a>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </section>
+  </main>
+  {{ profile.experience|json_script:"initial-experience" }}
+  <script>
+    (function () {
+      // Photo upload with drag and drop
+      const dropZone = document.getElementById("photo-dropzone");
+      const fileInput = document.getElementById("profile_picture");
+      const filenameEl = document.getElementById("photo-filename");
+      const previewEl = document.getElementById("photo-preview");
+
+      function setFile(file) {
+        if (!fileInput || !file) return;
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        fileInput.files = dt.files;
+        if (filenameEl) filenameEl.textContent = file.name;
+        if (previewEl) {
+          const url = URL.createObjectURL(file);
+          previewEl.innerHTML = `<img src="${url}" alt="Preview">`;
+        }
+      }
+
+      function handleFiles(files) {
+        if (!files || !files.length) return;
+        const file = files[0];
+        setFile(file);
+      }
+
+      function bindDropZone() {
+        if (!dropZone || !fileInput) return;
+        dropZone.addEventListener("click", () => fileInput.click());
+        dropZone.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          dropZone.classList.add("is-dragging");
+        });
+        ["dragleave", "dragend"].forEach((evt) => {
+          dropZone.addEventListener(evt, () => dropZone.classList.remove("is-dragging"));
+        });
+        dropZone.addEventListener("drop", (e) => {
+          e.preventDefault();
+          dropZone.classList.remove("is-dragging");
+          if (e.dataTransfer?.files) {
+            handleFiles(e.dataTransfer.files);
+          }
+        });
+      }
+      fileInput?.addEventListener("change", (e) => handleFiles(e.target.files));
+      bindDropZone();
+
+      // Experience editor
+      const listEl = document.getElementById("experience-list");
+      const hiddenInput = document.getElementById("experience_json");
+      const addBtn = document.getElementById("add-experience");
+      const dataEl = document.getElementById("initial-experience");
+      if (!listEl || !hiddenInput) return;
+
+      function normalize(item) {
+        if (typeof item === "string") {
+          return { title: item, company: "", duration: "", description: "" };
+        }
+        return {
+          title: (item.title || "").toString(),
+          company: (item.company || "").toString(),
+          duration: (item.duration || "").toString(),
+          description: (item.description || "").toString(),
+        };
+      }
+
+      let experiences = [];
+      try {
+        const parsed = JSON.parse(dataEl?.textContent || "[]");
+        experiences = Array.isArray(parsed) ? parsed.map(normalize) : [];
+      } catch (e) {
+        experiences = [];
+      }
+      if (experiences.length === 0) {
+        experiences.push({ title: "", company: "", duration: "", description: "" });
+      }
+
+      function updateHidden() {
+        hiddenInput.value = JSON.stringify(experiences);
+      }
+
+      function render() {
+        listEl.innerHTML = "";
+        experiences.forEach((exp, idx) => {
+          const wrapper = document.createElement("div");
+          wrapper.className = "experience-item";
+          wrapper.innerHTML = `
+            <div class="experience-row">
+              <div>
+                <label>Role/Title</label>
+                <input type="text" data-index="${idx}" data-field="title" value="${exp.title || ""}">
+              </div>
+              <div>
+                <label>Company</label>
+                <input type="text" data-index="${idx}" data-field="company" value="${exp.company || ""}">
+              </div>
+            </div>
+            <div class="experience-row">
+              <div>
+                <label>Duration</label>
+                <input type="text" data-index="${idx}" data-field="duration" value="${exp.duration || ""}" placeholder="e.g. 2022 - Present">
+              </div>
+              <div>
+                <label>Details</label>
+                <input type="text" data-index="${idx}" data-field="description" value="${exp.description || ""}">
+              </div>
+            </div>
+            <div class="experience-actions">
+              <button type="button" class="btn-link-danger" data-remove="${idx}">Remove</button>
+            </div>
+          `;
+          listEl.appendChild(wrapper);
+        });
+        updateHidden();
+      }
+
+      listEl.addEventListener("input", (event) => {
+        const idx = parseInt(event.target.dataset.index, 10);
+        const field = event.target.dataset.field;
+        if (Number.isNaN(idx) || !field || !experiences[idx]) return;
+        experiences[idx][field] = event.target.value;
+        updateHidden();
+      });
+
+      listEl.addEventListener("click", (event) => {
+        const btn = event.target.closest("[data-remove]");
+        if (!btn) return;
+        const idx = parseInt(btn.dataset.remove, 10);
+        if (Number.isNaN(idx)) return;
+        experiences.splice(idx, 1);
+        if (experiences.length === 0) {
+          experiences.push({ title: "", company: "", duration: "", description: "" });
+        }
+        render();
+      });
+
+      addBtn?.addEventListener("click", () => {
+        experiences.push({ title: "", company: "", duration: "", description: "" });
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+{% endblock content %}

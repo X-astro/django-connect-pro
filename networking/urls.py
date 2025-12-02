@@ -1,12 +1,27 @@
-from django.urls import path, include
-# from .views import index, login, register, logout
-from .views import discover, profile, message
+from django.urls import path
+from .views import (
+    discover,
+    profile,
+    edit_profile,
+    connections_list,
+    message,
+    send_connection_request,
+    respond_connection_request,
+    incoming_requests_feed,
+)
+
+app_name = "networking"
 
 urlpatterns = [
-    path('discover/', discover),
-    path('profile/', profile),
-    path('message/', message),
-    # path('login/', login),
-    # path('register/', register),
-    # path('logout/', logout)
+    path('discover/', discover, name="discover"),
+    path('connections/', connections_list, name="connections_list"),
+    path('profile/', profile, name="profile"),
+    path('profile/<int:pk>/', profile, name="profile_detail"),
+    path('profile/edit/', edit_profile, name="profile_edit"),
+    path('profile/<int:pk>/edit/', edit_profile, name="profile_edit_pk"),
+    path('profile/<int:pk>/update/', edit_profile, name="profile_update"),
+    path('message/', message, name="messages"),
+    path('connect/<str:username>/', send_connection_request, name="connect"),
+    path('connect/<int:pk>/respond/', respond_connection_request, name="respond_connection"),
+    path('api/incoming-requests/', incoming_requests_feed, name="incoming_requests_feed"),
 ]

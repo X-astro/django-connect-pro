@@ -1,0 +1,144 @@
+{% extends "base/base.html" %}
+{% load socialaccount %}
+
+{% block title %}Create account · ConnectPro{% endblock title %}
+
+{% block content %}
+<div class="relative min-h-screen overflow-hidden bg-gradient-to-br from-emerald-50 via-white to-slate-50">
+  <div class="absolute inset-0 bg-[radial-gradient(circle_at_15%_10%,rgba(94,234,212,0.15),transparent_30%),radial-gradient(circle_at_85%_20%,rgba(59,130,246,0.12),transparent_26%)]"></div>
+
+  <div class="relative mx-auto grid min-h-screen max-w-6xl items-center gap-12 px-6 py-12 lg:grid-cols-2">
+    <div class="space-y-6">
+      <div class="inline-flex items-center gap-3 rounded-full bg-white/70 px-4 py-2 text-sm font-semibold text-emerald-600 shadow-sm ring-1 ring-emerald-100 backdrop-blur">
+        <span class="text-lg">👥</span> Join thousands of builders
+      </div>
+      <div class="space-y-4">
+        <h1 class="font-display text-4xl font-bold tracking-tight text-slate-900">Create your ConnectPro account</h1>
+        <p class="max-w-xl text-lg text-slate-600">
+          Match with clients and developers, message instantly, and grow faster. Sign up in seconds with Google or email.
+        </p>
+      </div>
+      <div class="grid grid-cols-2 gap-4 text-sm text-slate-600">
+        <div class="rounded-2xl border border-emerald-100 bg-white/80 p-4 shadow-sm backdrop-blur">
+          <p class="font-semibold text-slate-800">For clients</p>
+          <p class="mt-1 text-slate-500">Find vetted developers and keep conversations organized.</p>
+        </div>
+        <div class="rounded-2xl border border-slate-100 bg-white/80 p-4 shadow-sm backdrop-blur">
+          <p class="font-semibold text-slate-800">For developers</p>
+          <p class="mt-1 text-slate-500">Get matched with real opportunities and showcase your work.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="relative">
+      <div class="absolute inset-0 rounded-3xl bg-gradient-to-br from-white via-white to-emerald-50 blur-2xl"></div>
+      <div class="relative rounded-3xl border border-slate-100 bg-white/90 p-8 shadow-xl backdrop-blur">
+        <div class="mb-6 flex items-center justify-between">
+          <div>
+            <p class="text-sm font-semibold uppercase tracking-[0.15em] text-emerald-600">Create Account</p>
+            <h2 class="mt-1 text-2xl font-bold text-slate-900">Start connecting today</h2>
+          </div>
+          <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-xl">✨</div>
+        </div>
+
+        <a href="{% provider_login_url 'google' process='signup' %}" class="group mb-6 inline-flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-200 hover:text-emerald-700">
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-base">G</span>
+          <span>Continue with Google</span>
+          <span class="text-slate-300 transition group-hover:text-emerald-400">↗</span>
+        </a>
+
+        <div class="mb-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
+          <span class="h-px flex-1 bg-slate-200"></span>
+          <span>Or continue with email</span>
+          <span class="h-px flex-1 bg-slate-200"></span>
+        </div>
+
+        <form method="post" action="{% url 'account_signup' %}" class="space-y-4">
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <div class="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
+              {% for error in form.non_field_errors %}{{ error }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+            </div>
+          {% endif %}
+
+          {% if form.username %}
+            <div class="space-y-2">
+              <label class="text-sm font-semibold text-slate-700">{{ form.username.label|default:"Username" }}</label>
+              {{ form.username }}
+              {% if form.username.errors %}
+                <p class="text-sm text-red-600">
+                  {% for error in form.username.errors %}{{ error }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+                </p>
+              {% endif %}
+            </div>
+          {% endif %}
+
+          {% if form.email %}
+            <div class="space-y-2">
+              <label class="text-sm font-semibold text-slate-700">{{ form.email.label|default:"Email" }}</label>
+              {{ form.email }}
+              {% if form.email.errors %}
+                <p class="text-sm text-red-600">
+                  {% for error in form.email.errors %}{{ error }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+                </p>
+              {% endif %}
+            </div>
+          {% endif %}
+
+          {% if form.password1 %}
+            <div class="space-y-2">
+              <label class="text-sm font-semibold text-slate-700">{{ form.password1.label|default:"Password" }}</label>
+              {{ form.password1 }}
+              {% if form.password1.errors %}
+                <p class="text-sm text-red-600">
+                  {% for error in form.password1.errors %}{{ error }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+                </p>
+              {% endif %}
+            </div>
+          {% endif %}
+
+          {% if form.password2 %}
+            <div class="space-y-2">
+              <label class="text-sm font-semibold text-slate-700">{{ form.password2.label|default:"Confirm password" }}</label>
+              {{ form.password2 }}
+              {% if form.password2.errors %}
+                <p class="text-sm text-red-600">
+                  {% for error in form.password2.errors %}{{ error }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+                </p>
+              {% endif %}
+            </div>
+          {% endif %}
+
+          {% for field in form %}
+            {% if field.name != "username" and field.name != "email" and field.name != "password1" and field.name != "password2" %}
+              <div class="space-y-2">
+                <label class="text-sm font-semibold text-slate-700">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                  <p class="text-sm text-red-600">
+                    {% for error in field.errors %}{{ error }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+                  </p>
+                {% endif %}
+              </div>
+            {% endif %}
+          {% endfor %}
+
+          {% if redirect_field_value %}
+            <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+          {% endif %}
+
+          <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-200 transition hover:bg-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+            Create account
+          </button>
+        </form>
+
+        <p class="mt-6 text-center text-sm text-slate-600">
+          Already have an account?
+          <a href="{% url 'account_login' %}" class="font-semibold text-emerald-600 hover:text-emerald-700">Sign in</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock content %}

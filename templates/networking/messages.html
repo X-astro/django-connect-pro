@@ -16,99 +16,82 @@
       </div>
 
       <div class="conversation-list">
-        <div class="conversation-row active">
-          <div class="avatar" style="width:36px;height:36px;"></div>
-          <div>
-            <div style="font-size:13px;font-weight:600;">Alex Chen</div>
-            <div class="conversation-meta">
-              That sounds great! When can we start?
-            </div>
+        {% for thread_info in thread_details %}
+          {% with thread=thread_info.thread other=thread_info.other last=thread_info.last_message %}
+            <a class="conversation-row {% if active_thread and active_thread.id == thread.id %}active{% endif %}" href="{% url 'networking:messages' %}?thread={{ thread.id }}">
+              <div class="avatar" style="width:36px;height:36px;"></div>
+              <div>
+                <div style="font-size:13px;font-weight:600;">{{ other.username }}</div>
+                <div class="conversation-meta">
+                  {% if last %}
+                    {{ last.content|truncatewords:8 }}
+                  {% else %}
+                    Start the conversation
+                  {% endif %}
+                </div>
+              </div>
+              {% if last %}
+                <div style="margin-left:auto;font-size:11px;color:var(--text-muted);">
+                  {{ last.timestamp|timesince }} ago
+                </div>
+              {% endif %}
+            </a>
+          {% endwith %}
+        {% empty %}
+          <div class="conversation-row">
+            <div class="conversation-meta">No conversations yet.</div>
           </div>
-          <div style="margin-left:auto;font-size:11px;color:var(--text-muted);">2m</div>
-        </div>
-
-        <div class="conversation-row">
-          <div class="avatar" style="width:36px;height:36px;"></div>
-          <div>
-            <div style="font-size:13px;font-weight:600;">Maria Garcia</div>
-            <div class="conversation-meta">
-              I’d love to discuss the project details.
-            </div>
-          </div>
-        </div>
-
-        <div class="conversation-row">
-          <div class="avatar" style="width:36px;height:36px;"></div>
-          <div>
-            <div style="font-size:13px;font-weight:600;">James Wilson</div>
-            <div class="conversation-meta">Thanks for connecting!</div>
-          </div>
-        </div>
-
-        <div class="conversation-row">
-          <div class="avatar" style="width:36px;height:36px;"></div>
-          <div>
-            <div style="font-size:13px;font-weight:600;">Emily Taylor</div>
-            <div class="conversation-meta">
-              Looking forward to working together.
-            </div>
-          </div>
-        </div>
+        {% endfor %}
       </div>
     </aside>
 
     <!-- right chat -->
     <section class="chat-pane">
       <div class="chat-header">
-        <div class="avatar" style="width:38px;height:38px;"></div>
-        <div class="chat-header-info">
-          <span class="chat-header-name">Alex Chen</span>
-          <span class="chat-header-status">Active now</span>
-        </div>
+        {% if other_user %}
+          <div class="avatar" style="width:38px;height:38px;"></div>
+          <div class="chat-header-info">
+            <span class="chat-header-name">{{ other_user.username }}</span>
+            <span class="chat-header-status">{{ other_user.profile.headline|default:"Online" }}</span>
+          </div>
+        {% else %}
+          <div class="chat-header-info">
+            <span class="chat-header-name">No active thread</span>
+            <span class="chat-header-status">Start a conversation from Discover.</span>
+          </div>
+        {% endif %}
       </div>
 
       <div class="chat-body">
-        <div class="chat-message-group">
-          <div class="chat-bubble incoming">
-            Hi! I saw your profile and I’m impressed with your work.
+        {% if active_thread %}
+          {% for m in messages %}
+            <div class="chat-message-group {% if m.sender == request.user %}chat-row outgoing{% endif %}">
+              <div class="chat-bubble {% if m.sender == request.user %}outgoing{% else %}incoming{% endif %}">
+                {{ m.content }}
+              </div>
+              <div class="chat-time">{{ m.timestamp|timesince }} ago</div>
+            </div>
+          {% empty %}
+            <div class="chat-message-group">
+              <div class="chat-bubble incoming">Say hi to start the conversation.</div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="chat-message-group">
+            <div class="chat-bubble incoming">
+              No thread selected. Start from Discover or pick a conversation on the left.
+            </div>
           </div>
-          <div class="chat-time">10:30 AM</div>
-        </div>
-
-        <div class="chat-message-group chat-row outgoing">
-          <div class="chat-bubble outgoing">
-            Thank you! I’d love to hear more about your project.
-          </div>
-          <div class="chat-time">10:32 AM</div>
-        </div>
-
-        <div class="chat-message-group">
-          <div class="chat-bubble incoming">
-            We’re building a mobile product for our startup and need a React Native developer.
-          </div>
-          <div class="chat-time">10:35 AM</div>
-        </div>
-
-        <div class="chat-message-group chat-row outgoing">
-          <div class="chat-bubble outgoing">
-            That sounds interesting! I’ve shipped several React Native apps.
-            Could you share more details?
-          </div>
-          <div class="chat-time">10:37 AM</div>
-        </div>
-
-        <div class="chat-message-group">
-          <div class="chat-bubble incoming">
-            That sounds great! When can we start?
-          </div>
-          <div class="chat-time">10:40 AM</div>
-        </div>
+        {% endif %}
       </div>
 
-      <div class="chat-input-bar">
-        <input class="chat-input" type="text" placeholder="Type a message..." />
-        <button class="btn btn-primary btn-pill" style="padding-inline:18px;">➤</button>
-      </div>
+      <form class="chat-input-bar" method="post">
+        {% csrf_token %}
+        <input class="chat-input" type="text" name="message" placeholder="Type a message..." {% if not active_thread %}disabled{% endif %}/>
+        <button type="submit" class="btn btn-primary btn-pill" style="padding-inline:18px;" {% if not active_thread %}disabled{% endif %}>
+          ➤
+        </button>
+      </form>
     </section>
   </main>
 

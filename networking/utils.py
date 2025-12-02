@@ -10,7 +10,8 @@ MEMBERSHIP_LIMITS = {
 }
 
 def get_daily_limit(user):
-    return MEMBERSHIP_LIMITS.get(user.membership_tier, 2)
+    # Reuse the user helper to keep logic in one place
+    return getattr(user, "daily_connection_limit", lambda: MEMBERSHIP_LIMITS.get(user.membership_plan, 2))()
 
 def get_connections_made_today(user):
     today = timezone.now().date()

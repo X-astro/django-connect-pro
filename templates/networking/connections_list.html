@@ -1,0 +1,124 @@
+{% extends "base/base.html" %}
+
+{% block content %}
+<body class="profile-page">
+  {% block header %}
+     {% include "base/header.html" %}
+  {% endblock header %}
+
+  <style>
+    .connections-shell {
+      max-width: 960px;
+      margin: 32px auto 64px;
+      padding: 0 18px;
+    }
+    .connections-card {
+      background: #fff;
+      border: 1px solid #e8edf3;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 6px 22px rgba(25, 60, 90, 0.035);
+    }
+    .connections-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #eef2f7;
+    }
+    .connections-row:last-child {
+      border-bottom: none;
+    }
+    .avatar-sm {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #eef2f7;
+      display: grid;
+      place-items: center;
+      color: #7a8aa3;
+      font-weight: 700;
+      overflow: hidden;
+    }
+    .avatar-sm img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .person-name {
+      font-weight: 700;
+      color: #1d2b3a;
+      margin: 0;
+    }
+    .person-meta {
+      color: #5c6b80;
+      font-size: 13px;
+      margin-top: 2px;
+    }
+    .pill-outline {
+      border: 1px solid #d8e0eb;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: #5c6b80;
+    }
+    .connections-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid #d8e0eb;
+      background: #fff;
+      color: #1d2b3a;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.15s ease-in-out;
+    }
+    .btn-pill:hover {
+      border-color: #c2d7ef;
+      box-shadow: 0 6px 14px rgba(25, 60, 90, 0.08);
+      transform: translateY(-1px);
+    }
+  </style>
+
+  <main class="connections-shell">
+    <div class="connections-card">
+      <h3 style="margin-top:0;">All Connections</h3>
+      {% if people %}
+        {% for person in people %}
+          <div class="connections-row">
+            <div class="avatar-sm">
+              {% if person.profile.profile_picture %}
+                <img src="{{ person.profile.profile_picture.url }}" alt="{{ person.username }} photo">
+              {% else %}
+                {{ person.username|slice:":2"|upper }}
+              {% endif %}
+            </div>
+            <div>
+              <div class="person-name">{{ person.username }}</div>
+              <div class="person-meta">
+                {{ person.profile.headline|default:person.get_role_display }}
+              </div>
+            </div>
+            <div class="connections-actions">
+              <a class="btn-pill" href="{% url 'networking:profile_detail' person.id %}">View Profile</a>
+              <a class="btn-pill" href="{% url 'networking:messages' %}?user={{ person.username }}">Message</a>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="person-meta">No connections yet.</div>
+      {% endif %}
+    </div>
+  </main>
+</body>
+{% endblock content %}

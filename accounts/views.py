@@ -1,17 +1,20 @@
-from django.shortcuts import render
-from django.http import HttpResponse
+from django.shortcuts import render, redirect
+from allauth.account.views import LoginView, SignupView, LogoutView
 
-# Create your views here.
+
 def index(request):
-    # return render(request, template_name="")
-    # return HttpResponse("index")
     return render(request, template_name="dashboard/index.html")
 
-def login(request):
-    return render(request, template_name="auth/login.html")
 
-def register(request):
-    return render(request, template_name="auth/register.html")
+class AuthLoginView(LoginView):
+    template_name = "auth/login.html"
 
-def logout(request):
-    return HttpResponse("logout")
+
+class AuthSignupView(SignupView):
+    template_name = "auth/signup.html"
+
+
+class AuthLogoutView(LogoutView):
+    def get(self, *args, **kwargs):
+        """Use GET for simple nav logout links."""
+        return self.post(*args, **kwargs)

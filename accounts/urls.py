@@ -1,9 +1,11 @@
-from django.urls import path, include
-from .views import index, login, register, logout
+from django.urls import path
+from .views import index, AuthLoginView, AuthSignupView, AuthLogoutView
+
+app_name = "accounts"
 
 urlpatterns = [
-    path('', index),
-    path('login/', login),
-    path('register/', register),
-    path('logout/', logout)
+    path("", index, name="index"),
+    path("login/", AuthLoginView.as_view(), name="login"),
+    path("signup/", AuthSignupView.as_view(), name="signup"),
+    path("logout/", AuthLogoutView.as_view(), name="logout"),
 ]
