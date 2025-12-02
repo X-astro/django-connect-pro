@@ -21,9 +21,13 @@ def normalize_experience(raw):
         return normalized
     for item in raw:
         if isinstance(item, dict):
+            # Support both legacy "role" key and current "title" key for the headline.
+            title = item.get("title", "")
+            if not title:
+                title = item.get("role", "")
             normalized.append(
                 {
-                    "title": str(item.get("title", "") or ""),
+                    "title": str(title or ""),
                     "company": str(item.get("company", "") or ""),
                     "duration": str(item.get("duration", "") or ""),
                     "description": str(item.get("description", "") or ""),

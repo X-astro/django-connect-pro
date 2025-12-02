@@ -82,12 +82,12 @@
       <div class="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm">
         <div class="text-sm font-semibold uppercase tracking-[0.16em] text-emerald-600">Experience</div>
         <div class="mt-3 space-y-3">
-          {% if profile.experience %}
-            {% for exp in profile.experience %}
+          {% if experience_entries %}
+            {% for exp in experience_entries %}
               <div class="flex gap-3 rounded-xl border border-slate-100 bg-slate-50/60 px-4 py-3">
                 <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-lg">🏢</div>
                 <div class="space-y-1">
-                  <div class="text-sm font-semibold text-slate-900">{{ exp.role|default:"Role" }}</div>
+                  <div class="text-sm font-semibold text-slate-900">{{ exp.title|default_if_none:""|default:"Role/Title" }}</div>
                   <div class="text-sm font-semibold text-slate-600">{{ exp.company|default:"Company" }}</div>
                   <div class="text-xs font-semibold text-slate-500">{{ exp.duration|default:"Timeline" }}</div>
                   <div class="text-sm text-slate-600">{{ exp.description|default:"Add a description about what you built, shipped, or achieved." }}</div>

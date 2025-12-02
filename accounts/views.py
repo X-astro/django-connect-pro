@@ -1,9 +1,10 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import redirect
+from django.views.generic import TemplateView
 from allauth.account.views import LoginView, SignupView, LogoutView
 
 
-def index(request):
-    return render(request, template_name="dashboard/index.html")
+class IndexView(TemplateView):
+    template_name = "dashboard/index.html"
 
 
 class AuthLoginView(LoginView):

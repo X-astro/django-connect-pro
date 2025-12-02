@@ -32,15 +32,140 @@
               <li>{{ feature }}</li>
             {% endfor %}
           </ul>
-          <a
-            href="{% if plan.slug == 'free' %}{% url 'networking:discover' %}{% else %}{% url 'billing:subscription' %}?plan={{ plan.slug }}{% endif %}"
-            class="mt-auto inline-flex items-center justify-center gap-2 rounded-xl {% if plan.highlight %}bg-emerald-500 text-white shadow-lg shadow-emerald-200 hover:bg-emerald-600{% else %}border border-slate-200 text-slate-700 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700{% endif %} px-4 py-3 text-sm font-semibold transition"
-          >
-            {{ plan.cta }}
-          </a>
+          <div class="mt-auto space-y-3">
+            {% if plan.slug == "free" %}
+              <button
+                type="button"
+                data-plan-button="{{ plan.slug }}"
+                class="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
+              >
+                {{ plan.cta }}
+              </button>
+            {% else %}
+              <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3">
+                <div data-paypal-container="{{ plan.slug }}" class="w-full"></div>
+                <div class="mt-2 text-xs text-slate-500">Secure PayPal checkout for {{ plan.amount }} USD/mo</div>
+              </div>
+            {% endif %}
+            <p class="text-xs text-emerald-700" data-plan-status="{{ plan.slug }}"></p>
+          </div>
         </article>
       {% endfor %}
     </div>
   </div>
 </main>
+
+{{ plans|json_script:"plans-json" }}
+<script>
+  (function () {
+    const clientId = "{{ paypal_client_id }}";
+    const plans = JSON.parse(document.getElementById("plans-json").textContent || "[]");
+    const statusEls = Array.from(document.querySelectorAll("[data-plan-status]")).reduce((acc, el) => {
+      acc[el.dataset.planStatus] = el;
+      return acc;
+    }, {});
+
+    function setStatus(plan, message, isError = false) {
+      const el = statusEls[plan];
+      if (!el) return;
+      el.textContent = message;
+      el.className = isError ? "text-xs text-red-600" : "text-xs text-emerald-700";
+    }
+
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(";").shift();
+    }
+
+    async function notifyBackend(plan, payload) {
+      const resp = await fetch("{% url 'billing:subscription_activate' %}", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": getCookie("csrftoken") || "",
+        },
+        body: JSON.stringify({ ...payload, plan }),
+      });
+      if (!resp.ok) {
+        const text = await resp.text();
+        throw new Error(text || "Failed to update subscription");
+      }
+      return resp.json();
+    }
+
+    // Handle free plan switch without checkout
+    document.querySelectorAll("[data-plan-button]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const plan = btn.dataset.planButton;
+        setStatus(plan, "Updating plan…");
+        try {
+          await notifyBackend(plan, { status: "FREE_SWITCH" });
+          setStatus(plan, "You're on the Free plan now.");
+        } catch (err) {
+          setStatus(plan, err.message || "Could not update plan", true);
+        }
+      });
+    });
+
+    // Dynamically load PayPal SDK and render buttons for paid plans
+    function renderPayPalButtons() {
+      plans
+        .filter((p) => p.slug !== "free")
+        .forEach((plan) => {
+          const container = document.querySelector(`[data-paypal-container="${plan.slug}"]`);
+          if (!container || !window.paypal) return;
+          window.paypal.Buttons({
+            style: { shape: "pill", color: "gold", layout: "vertical", label: "paypal" },
+            createOrder: (data, actions) => {
+              return actions.order.create({
+                purchase_units: [
+                  {
+                    amount: { value: plan.amount || "0.00" },
+                    description: `${plan.name} membership`,
+                  },
+                ],
+              });
+            },
+            onApprove: (data, actions) => {
+              setStatus(plan.slug, "Capturing payment…");
+              return actions.order
+                .capture()
+                .then((details) =>
+                  notifyBackend(plan.slug, {
+                    status: details.status,
+                    order_id: data.orderID,
+                    payer: details.payer,
+                    purchase_units: details.purchase_units,
+                  })
+                )
+                .then(() => setStatus(plan.slug, `You're upgraded to ${plan.name}!`))
+                .catch((err) => setStatus(plan.slug, err.message || "Payment failed", true));
+            },
+            onError: (err) => {
+              setStatus(plan.slug, err?.message || "Unable to start PayPal checkout", true);
+            },
+          }).render(container);
+        });
+    }
+
+    if (clientId) {
+      const script = document.createElement("script");
+      script.src = `https://www.paypal.com/sdk/js?client-id=${clientId}&currency=USD`;
+      script.onload = renderPayPalButtons;
+      script.onerror = () => {
+        Object.values(statusEls).forEach((el) => {
+          el.textContent = "Unable to load PayPal right now.";
+          el.className = "text-xs text-red-600";
+        });
+      };
+      document.body.appendChild(script);
+    } else {
+      Object.values(statusEls).forEach((el) => {
+        el.textContent = "PayPal client ID is missing. Contact support.";
+        el.className = "text-xs text-red-600";
+      });
+    }
+  })();
+</script>
 {% endblock content %}

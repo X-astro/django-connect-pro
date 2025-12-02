@@ -1,11 +1,11 @@
 from django.urls import path
 
-from .views import inbox, send_message, thread_messages
+from .views import InboxView, SendMessageView, ThreadMessagesView
 
 app_name = "messaging"
 
 urlpatterns = [
-    path("", inbox, name="inbox"),
-    path("thread/<int:thread_id>/send/", send_message, name="send_message"),
-    path("thread/<int:thread_id>/messages/", thread_messages, name="thread_messages"),
+    path("", InboxView.as_view(), name="inbox"),
+    path("thread/<int:thread_id>/send/", SendMessageView.as_view(), name="send_message"),
+    path("thread/<int:thread_id>/messages/", ThreadMessagesView.as_view(), name="thread_messages"),
 ]
