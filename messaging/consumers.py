@@ -40,7 +40,7 @@ class ThreadConsumer(AsyncWebsocketConsumer):
             "id": message.id,
             "content": message.content,
             "sender": message.sender.username,
-            "is_self": message.sender_id == self.user.id,
+            "sender_id": message.sender_id,
             "timestamp": message.timestamp.isoformat(),
         }
         await self.channel_layer.group_send(
@@ -48,7 +48,9 @@ class ThreadConsumer(AsyncWebsocketConsumer):
         )
 
     async def chat_message(self, event):
-        await self.send(text_data=json.dumps(event["message"]))
+        msg = event["message"]
+        msg["is_self"] = msg.get("sender_id") == self.user.id
+        await self.send(text_data=json.dumps(msg))
 
     @sync_to_async
     def _get_thread(self):

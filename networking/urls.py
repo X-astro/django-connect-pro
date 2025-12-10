@@ -8,12 +8,14 @@ from .views import (
     send_connection_request,
     respond_connection_request,
     incoming_requests_feed,
+    incoming_requests_page,
 )
 
 app_name = "networking"
 
 urlpatterns = [
     path('discover/', discover, name="discover"),
+    path('incoming-requests/', incoming_requests_page, name="incoming_requests"),
     path('connections/', connections_list, name="connections_list"),
     path('profile/', profile, name="profile"),
     path('profile/<int:pk>/', profile, name="profile_detail"),

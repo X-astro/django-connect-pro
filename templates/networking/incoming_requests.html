@@ -1,0 +1,68 @@
+{% extends "base/base.html" %}
+
+{% block title %}Incoming Requests · ConnectPro{% endblock title %}
+
+{% block content %}
+{% include "base/header.html" %}
+
+<main class="mx-auto max-w-5xl px-4 py-8">
+  <div class="mb-4 flex items-center justify-between">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-600">Connections</div>
+      <h1 class="text-2xl font-bold text-slate-900">Incoming Requests</h1>
+      <p class="text-sm text-slate-600">Review new connection invites and respond.</p>
+    </div>
+    <a href="{% url 'networking:discover' %}" class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700">
+      Discover talent
+    </a>
+  </div>
+
+  <div class="space-y-8">
+    <section id="actions" class="space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-[0.16em] text-orange-600">New actions</div>
+          <div class="text-sm text-slate-600">Requests you can accept or decline.</div>
+        </div>
+        {% if actionable_requests %}
+          <span class="rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-700 ring-1 ring-orange-100">
+            {{ actionable_requests|length }} pending
+          </span>
+        {% endif %}
+      </div>
+
+      {% if actionable_requests %}
+        <div class="rounded-3xl border border-orange-100 bg-orange-50/50 p-3 shadow-inner shadow-orange-100">
+          <div class="space-y-3">
+            {% for item in actionable_requests %}
+              {% include "networking/partials/request_card.html" with item=item highlight=True %}
+            {% endfor %}
+          </div>
+        </div>
+      {% else %}
+        <div class="rounded-3xl border border-dashed border-slate-200 bg-white/70 p-6 text-center text-sm text-slate-500">
+          No new requests to act on.
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-600">Other requests</div>
+          <div class="text-sm text-slate-600">Previously handled or pending elsewhere.</div>
+        </div>
+      </div>
+      {% if other_requests %}
+        {% for item in other_requests %}
+          {% include "networking/partials/request_card.html" with item=item %}
+        {% endfor %}
+      {% else %}
+        <div class="rounded-3xl border border-dashed border-slate-200 bg-white/70 p-6 text-center text-sm text-slate-500">
+          Nothing else to review.
+        </div>
+      {% endif %}
+    </section>
+  </div>
+</main>
+{% endblock content %}

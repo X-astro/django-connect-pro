@@ -6,5 +6,4 @@ class AccountsConfig(AppConfig):
     name = 'accounts'
 
     def ready(self):
-        # Import signal handlers
-        from . import signals  # noqa: F401
+        from . import signals  

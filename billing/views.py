@@ -87,7 +87,6 @@ class ActivateSubscriptionView(LoginRequiredMixin, View):
 
         status = (payload.get("status") or payload.get("order_status") or "").lower()
         event_type = payload.get("event_type") or ("activated" if status in {"approved", "completed"} else "updated")
-        # For downgrades back to free we treat it as cancelled.
         if plan == "free":
             event_type = "cancelled"
 

@@ -5,7 +5,8 @@ from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.shortcuts import get_object_or_404, render, redirect
-from django.db.models import Q
+from django.db.models import Q, F
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from accounts.models import User, Profile
 from messaging.models import MessageThread, Message
@@ -21,7 +22,6 @@ def normalize_experience(raw):
         return normalized
     for item in raw:
         if isinstance(item, dict):
-            # Support both legacy "role" key and current "title" key for the headline.
             title = item.get("title", "")
             if not title:
                 title = item.get("role", "")
@@ -46,7 +46,6 @@ def send_connection_request(request, username):
     target = get_object_or_404(User, username=username)
     wants_json = request.headers.get("x-requested-with") == "XMLHttpRequest"
 
-    # Can only connect to opposite role
     if target.role == request.user.role:
         return (
             HttpResponseForbidden("You can only connect with the other role.")
@@ -61,9 +60,7 @@ def send_connection_request(request, username):
             if wants_json
             else redirect("networking:discover")
         )
-    # None represents unlimited (pro)
 
-    # Create or get existing request
     conn, created = Connection.objects.get_or_create(
         from_user=request.user,
         to_user=target,
@@ -74,11 +71,9 @@ def send_connection_request(request, username):
             return JsonResponse({"detail": "Request already exists."}, status=400)
         return redirect("networking:discover")
 
-    # Fire async notification to recipient
     try:
         notify_connection_request.delay(conn.id, request.user.id, target.id)
     except Exception:
-        # If worker/broker not available, create notification synchronously
         notify_connection_request(conn.id, request.user.id, target.id)
 
     updated_remaining = get_remaining_connections_today(request.user)
@@ -105,13 +100,11 @@ def discover(request):
         users_qs = User.objects.filter(role=opposite_role).exclude(id=user.id)
 
     users = list(users_qs.select_related("profile"))
-    # Ensure profiles exist for display
     Profile.objects.get_or_create(user=user)
     for person in users:
         if not hasattr(person, "profile"):
             Profile.objects.get_or_create(user=person)
 
-    # Map existing connections to users to show status
     user_ids = [u.id for u in users]
     connections = Connection.objects.filter(
         Q(from_user=user, to_user__in=user_ids) | Q(to_user=user, from_user__in=user_ids)
@@ -176,6 +169,10 @@ def profile(request, pk=None):
         profile_user = get_object_or_404(User, pk=pk)
     profile_obj, _ = Profile.objects.get_or_create(user=profile_user)
 
+    if pk and request.user != profile_user:
+        Profile.objects.filter(pk=profile_obj.pk).update(profile_views=F("profile_views") + 1)
+        profile_obj.refresh_from_db(fields=["profile_views"])
+
     if request.method == "POST":
         return redirect("networking:profile_edit")
 
@@ -189,7 +186,17 @@ def profile(request, pk=None):
         user=profile_user, is_read=False
     ).select_related("from_user", "connection", "from_user__profile")
 
-    # Build unified list of incoming requests from pending connections + unread notifications
+    connection_to_profile = None
+    if request.user != profile_user:
+        connection_to_profile = (
+            Connection.objects.filter(
+                Q(from_user=request.user, to_user=profile_user)
+                | Q(to_user=request.user, from_user=profile_user)
+            )
+            .exclude(status="rejected")
+            .first()
+        )
+
     incoming_requests_data = []
     seen = set()
 
@@ -254,6 +261,8 @@ def profile(request, pk=None):
         "outgoing_requests": outgoing_requests,
         "remaining_connections": remaining,
         "daily_limit": limit,
+        "profile_views": profile_obj.profile_views,
+        "connection_to_profile": connection_to_profile,
     }
     return render(request, 'networking/profile.html', context)
 
@@ -301,13 +310,13 @@ def edit_profile(request, pk=None):
         "active_count": active_connections.count(),
         "remaining_connections": remaining,
         "daily_limit": limit,
+        "profile_views": profile_obj.profile_views,
     }
     return render(request, "networking/profile_edit.html", context)
 
 
 @login_required
 def message(request):
-    # Redirect to dedicated messaging inbox
     target = reverse("messaging:inbox")
     user = request.GET.get("user")
     if user:
@@ -352,6 +361,73 @@ def incoming_requests_feed(request):
 
 
 @login_required
+def incoming_requests_page(request):
+    """Render a page that lists incoming connection requests."""
+    user = request.user
+
+    incoming_conns = (
+        Connection.objects.filter(to_user=user)
+        .select_related("from_user", "from_user__profile")
+        .order_by("-created_at")
+    )
+    notifications = (
+        ConnectionNotification.objects.filter(user=user, is_read=False)
+        .select_related("from_user", "connection", "from_user__profile")
+    )
+
+    items = []
+    seen = set()
+
+    for conn in incoming_conns:
+        items.append(
+            {
+                "connection": conn,
+                "from_user": conn.from_user,
+                "headline": getattr(conn.from_user.profile, "headline", "") or conn.from_user.get_role_display(),
+                "status": conn.status,
+                "can_act": conn.status == "pending",
+                "role": conn.from_user.get_role_display() if conn.from_user.role else "",
+            }
+        )
+        seen.add(conn.id)
+
+    for notif in notifications:
+        conn = notif.connection
+        if conn and conn.id in seen:
+            continue
+        if conn and conn.to_user_id != user.id:
+            continue
+        items.append(
+            {
+                "connection": conn,
+                "from_user": notif.from_user,
+                "headline": getattr(getattr(notif.from_user, "profile", None), "headline", "") or notif.from_user.get_role_display(),
+                "status": conn.status if conn else "pending",
+                "can_act": bool(conn and conn.status == "pending"),
+                "role": notif.from_user.get_role_display() if notif.from_user.role else "",
+            }
+        )
+        if conn:
+            seen.add(conn.id)
+
+    if notifications.exists():
+        notifications.update(is_read=True)
+
+    actionable = [i for i in items if i.get("can_act")]
+    others = [i for i in items if not i.get("can_act")]
+
+    return render(
+        request,
+        "networking/incoming_requests.html",
+        {
+            "incoming_requests": items,
+            "actionable_requests": actionable,
+            "other_requests": others,
+        },
+    )
+
+
+@login_required
 @require_POST
 def respond_connection_request(request, pk):
     connection = get_object_or_404(Connection, pk=pk, to_user=request.user)
@@ -368,4 +444,7 @@ def respond_connection_request(request, pk):
     wants_json = request.headers.get("x-requested-with") == "XMLHttpRequest"
     if wants_json:
         return JsonResponse({"status": connection.status})
-    return redirect("networking:profile")
+    next_url = request.POST.get("next") or request.META.get("HTTP_REFERER")
+    if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+        next_url = None
+    return redirect(next_url or "networking:discover")

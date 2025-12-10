@@ -47,6 +47,7 @@ class Profile(models.Model):
     profile_picture = models.ImageField(
         upload_to="profiles/", null=True, blank=True
     )
+    profile_views = models.PositiveIntegerField(default=0)
 
     def __str__(self):
         return f"{self.user.username}'s Profile"

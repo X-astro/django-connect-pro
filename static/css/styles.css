@@ -240,6 +240,46 @@ body.landing-page {
   color: var(--text-main);
 }
 
+/* ====== Custom scrollbars ====== */
+.soft-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.soft-scrollbar::-webkit-scrollbar {
+  width: 10px;
+}
+
+.soft-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.soft-scrollbar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+  border: 2px solid #f8fafc;
+}
+
+.soft-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Messaging layout helpers */
+.chat-scroll-area {
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  scroll-padding: 18px;
+  padding-bottom: 120px;
+}
+
+.discover-scroll {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  height: 100%;
+}
+
 .hero-subtitle {
   max-width: 620px;
   margin: 0 auto 26px;

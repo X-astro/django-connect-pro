@@ -13,7 +13,7 @@
 
     <div class="flex items-center gap-3 text-sm">
       {% if request.user.is_authenticated %}
-        <span id="incoming-badge" class="hidden rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold text-orange-700">New request</span>
+        <a id="incoming-badge" href="{% url 'networking:incoming_requests' %}#actions" class="hidden rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold text-orange-700 transition hover:bg-orange-200">New request</a>
         <span class="hidden text-slate-500 sm:inline">{{ request.user.username }}</span>
         <a href="{% url 'accounts:logout' %}" class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 font-semibold text-slate-700 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700">Logout</a>
       {% else %}

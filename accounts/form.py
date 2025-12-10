@@ -15,7 +15,6 @@ class CustomLoginForm(LoginForm):
             "text-slate-900 placeholder:text-slate-400 shadow-sm focus:border-emerald-500 "
             "focus:ring-2 focus:ring-emerald-200 focus:outline-none"
         )
-        # Style fields to match the UI
         if "login" in self.fields:
             self.fields["login"].widget.attrs.update(
                 {"class": input_classes, "placeholder": "name@example.com"}
@@ -57,7 +56,6 @@ class CustomSignupForm(SignupForm):
             "text-slate-900 shadow-sm focus:border-emerald-500 focus:ring-2 "
             "focus:ring-emerald-200 focus:outline-none"
         )
-        # Apply consistent styling and placeholders
         for name, field in self.fields.items():
             base_class = select_classes if isinstance(field.widget, forms.Select) else input_classes
             field.widget.attrs.setdefault("class", base_class)
@@ -75,7 +73,6 @@ class CustomSignupForm(SignupForm):
     def save(self, request):
         user = super().save(request)
         user.role = self.cleaned_data["role"]
-        # Default to free tier at signup; user can upgrade later
         user.membership_plan = "free"
         user.save()
         return user
